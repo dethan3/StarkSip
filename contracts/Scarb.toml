@@ -1,0 +1,15 @@
+[package]
+name = "starksip_core"
+version = "0.1.0"
+edition = "2024_07"
+
+[dependencies]
+starknet = "2.8.2"
+
+[scripts]
+test = "scarb test"
+build = "scarb build"
+
+[[target.starknet-contract]]
+sierra = true
+casm = true
