@@ -7,16 +7,18 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Coffee, Github, Globe, Twitter } from "lucide-react";
 
 interface Props {
-  params: {
+  params: Promise<{
     username: string;
-  };
+  }>;
 }
 
 export default async function CreatorPage({ params }: Props) {
+  const { username: rawUsername } = await params;
+  
   // Remove @ prefix if present
-  const username = params.username.startsWith("@") 
-    ? params.username.slice(1) 
-    : params.username;
+  const username = rawUsername.startsWith("@") 
+    ? rawUsername.slice(1) 
+    : rawUsername;
 
   const creator = await getUserByUsername(username);
 
@@ -93,12 +95,14 @@ export default async function CreatorPage({ params }: Props) {
                     </div>
                   )}
 
-                  <div className="pt-4 border-t">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Coffee className="h-4 w-4" />
-                      <span>Wallet: {creator.walletAddress.slice(0, 8)}...{creator.walletAddress.slice(-6)}</span>
+                  {creator.walletAddress && (
+                    <div className="pt-4 border-t">
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Coffee className="h-4 w-4" />
+                        <span>Wallet: {creator.walletAddress.slice(0, 8)}...{creator.walletAddress.slice(-6)}</span>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </CardContent>
               </Card>
 
@@ -126,17 +130,25 @@ export default async function CreatorPage({ params }: Props) {
 
             {/* Tip Form */}
             <div>
-              <TipTransfer
-                recipientAddress={creator.walletAddress}
-                creatorUsername={creator.username}
-                onSuccess={(txHash) => {
-                  console.log("Tip sent successfully:", txHash);
-                  // TODO: Redirect to receipt page
-                }}
-                onError={(error) => {
-                  console.error("Tip failed:", error);
-                }}
-              />
+              {creator.walletAddress ? (
+                <TipTransfer
+                  recipientAddress={creator.walletAddress}
+                  creatorUsername={creator.username}
+                  onSuccess={(txHash) => {
+                    console.log("Tip sent successfully:", txHash);
+                    // TODO: Redirect to receipt page
+                  }}
+                  onError={(error) => {
+                    console.error("Tip failed:", error);
+                  }}
+                />
+              ) : (
+                <Card>
+                  <CardContent className="py-12 text-center text-muted-foreground">
+                    <p>This creator hasn't set up their wallet yet.</p>
+                  </CardContent>
+                </Card>
+              )}
             </div>
           </div>
 

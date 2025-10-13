@@ -14,10 +14,10 @@ datasource db {
 // User model - Creator accounts
 model User {
   id            String   @id @default(cuid())
-  clerkId       String   @unique // Clerk user ID for authentication
+  supabaseId    String   @unique // Supabase user ID for authentication
   username      String   @unique @db.VarChar(50)
   email         String   @unique @db.VarChar(255)
-  walletAddress String   @db.VarChar(66) // Starknet address
+  walletAddress String?  @db.VarChar(66) // Starknet address (nullable until created)
   displayName   String?  @db.VarChar(100)
   bio           String?  @db.Text
   avatarUrl     String?  @db.Text
@@ -31,7 +31,7 @@ model User {
   receipts Receipt[]
 
   @@index([username])
-  @@index([clerkId])
+  @@index([supabaseId])
   @@map("users")
 }
 

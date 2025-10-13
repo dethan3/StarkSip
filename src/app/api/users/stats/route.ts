@@ -1,16 +1,17 @@
-import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { getUserByClerkId, getUserStats } from "@/lib/db/users";
+import { createClient } from "@/lib/supabase/server";
+import { getUserBySupabaseId, getUserStats } from "@/lib/db/users";
 
 export async function GET() {
   try {
-    const { userId: clerkId } = await auth();
+    const supabase = await createClient();
+    const { data: { user: supabaseUser }, error: authError } = await supabase.auth.getUser();
 
-    if (!clerkId) {
+    if (authError || !supabaseUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const user = await getUserByClerkId(clerkId);
+    const user = await getUserBySupabaseId(supabaseUser.id);
 
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });

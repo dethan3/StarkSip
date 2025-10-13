@@ -17,11 +17,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
       })
   );
 
-  const chipiApiKey = process.env.NEXT_PUBLIC_CHIPI_API_KEY || "";
-
   return (
     <QueryClientProvider client={queryClient}>
-      <ChipiProvider apiKey={chipiApiKey}>
+      <ChipiProvider
+        publicKey={process.env.NEXT_PUBLIC_CHIPI_API_KEY!}
+        apiUrl="/api/chipi"
+      >
         {children}
       </ChipiProvider>
     </QueryClientProvider>

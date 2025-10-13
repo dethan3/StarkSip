@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/navbar";
@@ -10,18 +10,25 @@ import { Loader2, Coffee, Users, TrendingUp, Copy, Check } from "lucide-react";
 import { User } from "@/types";
 
 export default function DashboardPage() {
-  const { user: clerkUser, isLoaded } = useUser();
   const router = useRouter();
+  const supabase = createClient();
   const [user, setUser] = useState<User | null>(null);
   const [stats, setStats] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (isLoaded) {
-      fetchUserData();
+    checkAuth();
+  }, []);
+
+  const checkAuth = async () => {
+    const { data: { user: supabaseUser } } = await supabase.auth.getUser();
+    if (!supabaseUser) {
+      router.push("/sign-in");
+      return;
     }
-  }, [isLoaded]);
+    fetchUserData();
+  };
 
   const fetchUserData = async () => {
     try {

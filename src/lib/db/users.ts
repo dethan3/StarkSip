@@ -3,18 +3,18 @@ import { User, SocialLinks, TipSettings } from "@/types";
 import { DEFAULT_TIP_SETTINGS } from "@/lib/constants";
 
 export interface CreateUserInput {
-  clerkId: string;
+  supabaseId: string;
   username: string;
   email: string;
   walletAddress: string;
   displayName?: string;
-  avatarUrl?: string;
+  avatarUrl?: string | null;
 }
 
 export async function createUser(input: CreateUserInput): Promise<User> {
   const user = await prisma.user.create({
     data: {
-      clerkId: input.clerkId,
+      supabaseId: input.supabaseId,
       username: input.username,
       email: input.email,
       walletAddress: input.walletAddress,
@@ -35,9 +35,9 @@ export async function getUserByUsername(username: string): Promise<User | null> 
   return user as User | null;
 }
 
-export async function getUserByClerkId(clerkId: string): Promise<User | null> {
+export async function getUserBySupabaseId(supabaseId: string): Promise<User | null> {
   const user = await prisma.user.findUnique({
-    where: { clerkId },
+    where: { supabaseId },
   });
 
   return user as User | null;

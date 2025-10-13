@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useUser } from "@clerk/nextjs";
 import { useChipiWallet } from "@/hooks/use-chipi-wallet";
+import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,15 +12,22 @@ import { USERNAME_REGEX, MIN_USERNAME_LENGTH, MAX_USERNAME_LENGTH } from "@/lib/
 
 export default function SetupPage() {
   const router = useRouter();
-  const { user } = useUser();
-  const { wallet, isLoading: isWalletLoading } = useChipiWallet();
+  const supabase = createClient();
+  const { wallet, isLoading: isWalletLoading, user: supabaseUser } = useChipiWallet();
   
   const [username, setUsername] = useState("");
-  const [displayName, setDisplayName] = useState(user?.fullName || "");
+  const [displayName, setDisplayName] = useState("");
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
   const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Load display name from user metadata
+  useEffect(() => {
+    if (supabaseUser?.user_metadata?.full_name) {
+      setDisplayName(supabaseUser.user_metadata.full_name);
+    }
+  }, [supabaseUser]);
 
   const checkUsername = async (value: string) => {
     if (!value || value.length < MIN_USERNAME_LENGTH) {

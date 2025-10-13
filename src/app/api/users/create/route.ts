@@ -1,17 +1,20 @@
-import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
-import { createUser, getUserByClerkId } from "@/lib/db/users";
+import { createClient } from "@/lib/supabase/server";
+import { createUser, getUserBySupabaseId } from "@/lib/db/users";
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId: clerkId } = await auth();
+    const supabase = await createClient();
+    
+    // Get authenticated user
+    const { data: { user: supabaseUser }, error: authError } = await supabase.auth.getUser();
 
-    if (!clerkId) {
+    if (authError || !supabaseUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     // Check if user already exists
-    const existingUser = await getUserByClerkId(clerkId);
+    const existingUser = await getUserBySupabaseId(supabaseUser.id);
     if (existingUser) {
       return NextResponse.json(
         { error: "User already exists" },
@@ -28,11 +31,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Get user email from Clerk
-    const { clerkClient } = await import("@clerk/nextjs/server");
-    const clerkUser = await clerkClient.users.getUser(clerkId);
-    const email = clerkUser.emailAddresses[0]?.emailAddress;
-
+    const email = supabaseUser.email;
     if (!email) {
       return NextResponse.json(
         { error: "No email found for user" },
@@ -41,12 +40,12 @@ export async function POST(req: NextRequest) {
     }
 
     const user = await createUser({
-      clerkId,
+      supabaseId: supabaseUser.id,
       username,
       email,
       walletAddress,
       displayName: displayName || username,
-      avatarUrl: clerkUser.imageUrl,
+      avatarUrl: supabaseUser.user_metadata?.avatar_url || null,
     });
 
     return NextResponse.json({ success: true, data: user });
