@@ -2,50 +2,15 @@
 
 A Web3 “Buy me a coffee” for Starknet. Creators can sign in with email, auto-create an embedded wallet, receive small crypto tips, and get verifiable on-chain receipts (MVP).
 
-> For a hands-on start, see `QUICK_START.md` (Chinese). This README summarizes the project in English.
+## Overview
 
-## Features
+- Email sign-in; first login auto-creates an embedded wallet.
+- Public creator page at `/@username` to receive and showcase tips.
+- One-tap tipping with preset/custom amounts, message, and anonymous option.
+- Shareable receipt page for each tip; MVP uses mocked tx, real payment integration next.
+- Dashboard with stats and quick shortcuts.
 
-- Email authentication and session via `@supabase/ssr` + Supabase Auth.
-- Embedded wallet creation with `@chipi-stack/nextjs` (first-time users).
-- Creator public page at `/@username` with profile, stats, and recent tips.
-- One-click tipping with preset/custom amounts, message, and anonymous option.
-- Receipt page with amount, token, tx hash, timestamp, and sharing link.
-- Dashboard with stats, recent tips, profile shortcuts, and share link.
-- Modern UI: Next.js 15 (App Router) + TailwindCSS + shadcn/ui.
-
-MVP simplification: payment flow uses mocked on-chain transactions. Real Chipi Express Pay integration is planned next.
-
-## Tech Stack
-
-- Next.js 15, TypeScript, App Router, Middleware (`middleware.ts`)
-- UI: TailwindCSS, shadcn/ui, Lucide icons
-- Auth/DB: Supabase (PostgreSQL)
-- Wallet/Payment: Chipi SDK (real integration planned)
-
-## Project Structure
-
-```
-starksip/
-├── app/
-│   ├── [username]/               # Creator public page
-│   ├── api/
-│   │   ├── users/                # profile/username check APIs
-│   │   └── tips/                 # tipping APIs
-│   ├── dashboard/                # Creator dashboard
-│   ├── profile/{setup,edit}/     # first-time setup / profile edit
-│   ├── receipt/[id]/             # receipt page
-│   └── page.tsx                  # landing page
-├── components/                   # UI components (incl. tip-form)
-├── lib/
-│   ├── database/{users,tips,receipts}.ts
-│   ├── types/database.ts
-│   └── utils.ts
-├── middleware.ts
-└── ...
-```
-
-See `SETUP.md` and `MVP_SUMMARY.md` for deeper details (Chinese).
+For setup and architecture details, see `SETUP.md` and `MVP_SUMMARY.md`.
 
 ## Quick Start
 
@@ -99,21 +64,6 @@ NEXT_PUBLIC_CHIPI_ENV=production  # or development
 ```
 
 Note: This repo uses Supabase's new publishable key; legacy anon keys also work.
-
-## Documentation Index (Chinese)
-
-- `QUICK_START.md`: 5-minute quick start and test checklist
-- `SETUP.md`: tech stack, schema, user flows, roadmap
-- `MVP_SUMMARY.md`: feature checklist, file structure, testing and deployment notes
-- `PRD.md`: product requirements, flows, and data model
-- `DEBUG_GUIDE.md`: troubleshooting and logs
-
-## Roadmap (excerpt)
-
-- Phase 2: Real Chipi Express Pay integration, tx status tracking and retry
-- Phase 3: Multi-token, custom amount, receipt PDF/verification, refunds (demo)
-- Phase 4: Avatar upload, sharing, email notifications, analytics charts
-- Phase 5: Cairo contracts and testnet deployment
 
 ## License
 
