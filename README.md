@@ -1,6 +1,6 @@
 # StarkSip
 
-A Web3 “Buy me a coffee” for Starknet. Creators can sign in with email, auto-create an embedded wallet, receive small crypto tips, and get verifiable on-chain receipts (MVP).
+Creators can sign in with email, auto-create an embedded wallet, receive small crypto tips, and get verifiable on-chain receipts (MVP).
 
 ## Overview
 
