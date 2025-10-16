@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useCreateWallet } from "@chipi-stack/nextjs";
@@ -11,17 +11,13 @@ import { Loader2 } from "lucide-react";
 export default function ProfileSetupPage() {
   const router = useRouter();
   const supabase = createClient();
-  const { createWalletAsync, isLoading: isCreatingWallet } = useCreateWallet();
+  const { createWalletAsync } = useCreateWallet();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [walletAddress, setWalletAddress] = useState("");
 
-  useEffect(() => {
-    checkExistingProfile();
-  }, []);
-
-  const checkExistingProfile = async () => {
+  const checkExistingProfile = useCallback(async () => {
     try {
       const response = await fetch("/api/users/profile");
       if (response.ok) {
@@ -34,9 +30,14 @@ export default function ProfileSetupPage() {
       // 404 or other errors are expected for new users
     } catch (err) {
       // Profile doesn't exist, continue with setup
+      console.log(err)
       console.log("No existing profile found, continuing with setup");
     }
-  };
+  }, [router]);
+
+  useEffect(() => {
+    checkExistingProfile();
+  }, [checkExistingProfile]);
 
   const handleCompleteSetup = async () => {
     setLoading(true);
@@ -134,7 +135,7 @@ export default function ProfileSetupPage() {
 
           <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 p-4 rounded-md">
             <p className="text-sm text-blue-900 dark:text-blue-100">
-              ✨ We'll automatically create your username and Starknet wallet
+              ✨ We&apos;ll automatically create your username and Starknet wallet
             </p>
           </div>
 
