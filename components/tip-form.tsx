@@ -6,7 +6,6 @@ import { createClient } from "@/lib/supabase/client";
 import { useTransfer } from "@chipi-stack/nextjs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -27,7 +26,7 @@ interface TipFormProps {
 export default function TipForm({ creator }: TipFormProps) {
   const router = useRouter();
   const supabase = createClient();
-  const { transferAsync, isLoading: isTransferring } = useTransfer();
+  const { transferAsync } = useTransfer();
 
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
   const [customAmount, setCustomAmount] = useState("");
@@ -36,6 +35,7 @@ export default function TipForm({ creator }: TipFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  console.log("isAuthenticated", isAuthenticated);
   const [needsProfile, setNeedsProfile] = useState(false);
 
   const presetAmounts = creator.tip_settings?.preset_amounts || [5, 10, 20];

@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/copy-button";
-import { Coffee, ExternalLink, TrendingUp, Users, Wallet, Share2 } from "lucide-react";
+import { Coffee, ExternalLink, TrendingUp, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 
 export default async function DashboardPage() {

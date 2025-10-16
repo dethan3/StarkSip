@@ -55,11 +55,11 @@ export async function createUserProfile(params: {
 }): Promise<User | null> {
   const supabase = await createClient();
   
-  const defaultTipSettings: TipSettings = {
-    preset_amounts: [5, 10, 20],
-    supported_tokens: ["STRK"],
-    min_amount: 1,
-  };
+  // const defaultTipSettings: TipSettings = {
+  //   preset_amounts: [5, 10, 20],
+  //   supported_tokens: ["STRK"],
+  //   min_amount: 1,
+  // };
 
   // 只插入基本字段，避免列不存在的错误
   const insertData: any = {
