@@ -1,213 +1,120 @@
 # StarkSip
 
-**Web3 Creator Support on Starknet** - Accept gasless crypto tips with just one line in your README.
+A Web3 “Buy me a coffee” for Starknet. Creators can sign in with email, auto-create an embedded wallet, receive small crypto tips, and get verifiable on-chain receipts (MVP).
 
-## 🚀 Features
+> For a hands-on start, see `QUICK_START.md` (Chinese). This README summarizes the project in English.
 
-- **Zero Gas Fees**: Powered by Chipi Paymaster - supporters pay nothing extra
-- **Social Login**: Email/Google/GitHub authentication via Clerk
-- **Invisible Wallets**: Automatic wallet creation with Chipi SDK
-- **Verifiable Receipts**: Every tip generates an on-chain receipt
-- **One-Click Integration**: Add a badge to your README and start receiving tips
-- **Multiple Tokens**: Support for USDC, ETH, and STRK on Starknet
+## Features
 
-## 🛠️ Tech Stack
+- Email authentication and session via `@supabase/ssr` + Supabase Auth.
+- Embedded wallet creation with `@chipi-stack/nextjs` (first-time users).
+- Creator public page at `/@username` with profile, stats, and recent tips.
+- One-click tipping with preset/custom amounts, message, and anonymous option.
+- Receipt page with amount, token, tx hash, timestamp, and sharing link.
+- Dashboard with stats, recent tips, profile shortcuts, and share link.
+- Modern UI: Next.js 15 (App Router) + TailwindCSS + shadcn/ui.
 
-- **Frontend**: Next.js 15, TypeScript, TailwindCSS, shadcn/ui
-- **Authentication**: Clerk
-- **Web3**: Chipi SDK (Invisible Wallets + Paymaster), Starknet.js
-- **Database**: PostgreSQL + Prisma ORM
-- **Smart Contracts**: Cairo 2.x (Starknet)
-- **Deployment**: Vercel (Frontend) + Railway (Backend)
+MVP simplification: payment flow uses mocked on-chain transactions. Real Chipi Express Pay integration is planned next.
 
-## 📋 Prerequisites
+## Tech Stack
 
-- Node.js 18+ and pnpm
-- PostgreSQL database
-- Clerk account and API keys
-- Chipi API keys
-- Starknet RPC endpoint (Alchemy/Infura)
+- Next.js 15, TypeScript, App Router, Middleware (`middleware.ts`)
+- UI: TailwindCSS, shadcn/ui, Lucide icons
+- Auth/DB: Supabase (PostgreSQL)
+- Wallet/Payment: Chipi SDK (real integration planned)
 
-## 🔧 Setup
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/yourusername/starksip.git
-cd starksip
-```
-
-### 2. Install dependencies
-
-```bash
-pnpm install
-```
-
-### 3. Set up environment variables
-
-Copy the template and fill in your values:
-
-```bash
-cp env.template .env.local
-```
-
-Required environment variables:
-
-```env
-# Clerk Authentication
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
-CLERK_SECRET_KEY=sk_test_...
-
-# Chipi SDK
-NEXT_PUBLIC_CHIPI_API_KEY=your_chipi_api_key
-CHIPI_SECRET_KEY=your_chipi_secret_key
-
-# Database
-DATABASE_URL="postgresql://user:password@localhost:5432/starksip"
-
-# Starknet
-NEXT_PUBLIC_RPC_URL=https://starknet-sepolia.g.alchemy.com/v2/your_api_key
-NEXT_PUBLIC_NETWORK=sepolia
-
-# Application
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
-
-### 4. Set up the database
-
-```bash
-# Generate Prisma Client
-pnpm prisma generate
-
-# Run migrations
-pnpm prisma migrate dev
-```
-
-### 5. Run the development server
-
-```bash
-pnpm dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) to see the app.
-
-## 📖 Usage
-
-### For Creators
-
-1. **Sign Up**: Visit the site and create an account with email/Google/GitHub
-2. **Set Username**: Choose your unique username (e.g., `@yourname`)
-3. **Get Your Badge**: Copy the generated Markdown code from your dashboard
-4. **Add to README**: Paste the badge code into your GitHub repository README
-
-```markdown
-[![Support me on StarkSip](https://img.shields.io/badge/Support%20me-StarkSip-blue)](https://starksip.xyz/@yourname)
-```
-
-5. **Receive Tips**: Supporters can click your badge and send you crypto tips!
-
-### For Supporters
-
-1. **Click Badge**: Click a creator's StarkSip badge
-2. **Choose Amount**: Select or enter an amount and token (USDC/ETH/STRK)
-3. **Add Message**: Optionally add a message of support
-4. **Send Tip**: One-click payment with social login (no manual wallet setup needed)
-5. **Get Receipt**: Receive a verifiable on-chain receipt
-
-### Verify Receipts
-
-Anyone can verify a receipt:
-
-1. Visit `/verify`
-2. Enter the invoice ID (e.g., `INV-abc123xyz`)
-3. See the full transaction details and on-chain verification
-
-## 📂 Project Structure
+## Project Structure
 
 ```
 starksip/
-├── prisma/              # Database schema and migrations
-│   └── schema.prisma
-├── src/
-│   ├── app/             # Next.js app router pages
-│   │   ├── api/         # API routes
-│   │   ├── dashboard/   # Creator dashboard
-│   │   ├── setup/       # Creator onboarding
-│   │   ├── verify/      # Receipt verification
-│   │   └── @[username]/ # Creator public pages
-│   ├── components/      # React components
-│   │   ├── ui/          # shadcn/ui components
-│   │   ├── navbar.tsx
-│   │   ├── tip-transfer.tsx
-│   │   └── providers.tsx
-│   ├── hooks/           # Custom React hooks
-│   │   └── use-chipi-wallet.ts
-│   ├── lib/             # Utility libraries
-│   │   ├── db/          # Database helpers
-│   │   ├── constants.ts
-│   │   ├── prisma.ts
-│   │   └── utils.ts
-│   └── types/           # TypeScript type definitions
-│       └── index.ts
-├── DEVELOPMENT.md       # Development progress tracker
-├── PRD.md              # Product Requirements Document
-└── README.md           # This file
+├── app/
+│   ├── [username]/               # Creator public page
+│   ├── api/
+│   │   ├── users/                # profile/username check APIs
+│   │   └── tips/                 # tipping APIs
+│   ├── dashboard/                # Creator dashboard
+│   ├── profile/{setup,edit}/     # first-time setup / profile edit
+│   ├── receipt/[id]/             # receipt page
+│   └── page.tsx                  # landing page
+├── components/                   # UI components (incl. tip-form)
+├── lib/
+│   ├── database/{users,tips,receipts}.ts
+│   ├── types/database.ts
+│   └── utils.ts
+├── middleware.ts
+└── ...
 ```
 
-## 🗺️ Development Roadmap
+See `SETUP.md` and `MVP_SUMMARY.md` for deeper details (Chinese).
 
-### ✅ Phase 1: MVP Core Features (Completed)
+## Quick Start
 
-- [x] Project infrastructure setup
-- [x] Database design and Prisma ORM
-- [x] Chipi SDK integration
-- [x] Creator registration and dashboard
-- [x] Supporter tip flow
-- [x] Receipt generation and verification
+1) Prepare a Supabase project and create three tables: `users`, `tips`, `receipts`.
 
-### 🚧 Phase 2: Smart Contract (In Progress)
+2) Create `.env.local` with:
 
-- [ ] Deploy StarkSipCore contract on Sepolia
-- [ ] Integrate contract events with backend
-- [ ] Add on-chain tip verification
-- [ ] Implement refund functionality
+```env
+NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-key
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
 
-### 📅 Phase 3: Enhancements (Planned)
+3) Install and run:
 
-- [ ] Advanced dashboard analytics
-- [ ] Custom badge styles
-- [ ] Mobile app support
-- [ ] Multi-language support
-- [ ] NFT receipts
+```bash
+pnpm install
+pnpm dev
+```
 
-## 🤝 Contributing
+Open http://localhost:3000 and follow the flow: sign-in → create wallet → set username and profile.
 
-Contributions are welcome! Please follow these steps:
+## NPM Scripts (`package.json`)
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+- `pnpm dev`: start dev server
+- `pnpm build`: build
+- `pnpm start`: run in production
+- `pnpm lint`: lint code
 
-## 📄 License
+## Primary Routes
 
-This project is licensed under the MIT License.
+- `/`: home
+- `/auth/login`, `/auth/sign-up`: login/sign-up
+- `/profile/setup`, `/profile/edit`: first-time setup / edit profile (auth required)
+- `/dashboard`: creator dashboard (auth required)
+- `/@username`: creator public page
+- `/receipt/[id]`: receipt details
 
-## 🔗 Links
+## Environment Variables
 
-- **Documentation**: See [PRD.md](./PRD.md) for detailed product specifications
-- **Development Progress**: See [DEVELOPMENT.md](./DEVELOPMENT.md)
-- **Chipi SDK**: https://docs.chipipay.com
-- **Starknet**: https://docs.starknet.io
+```env
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 
-## 💬 Support
+# Site
+NEXT_PUBLIC_SITE_URL=
 
-For questions or support:
-- Open an issue on GitHub
-- Join our Discord community (coming soon)
-- Email: support@starksip.xyz
+# (Optional) Chipi SDK environment
+NEXT_PUBLIC_CHIPI_ENV=production  # or development
+```
 
----
+Note: This repo uses Supabase's new publishable key; legacy anon keys also work.
 
-Built with ❤️ on Starknet
+## Documentation Index (Chinese)
+
+- `QUICK_START.md`: 5-minute quick start and test checklist
+- `SETUP.md`: tech stack, schema, user flows, roadmap
+- `MVP_SUMMARY.md`: feature checklist, file structure, testing and deployment notes
+- `PRD.md`: product requirements, flows, and data model
+- `DEBUG_GUIDE.md`: troubleshooting and logs
+
+## Roadmap (excerpt)
+
+- Phase 2: Real Chipi Express Pay integration, tx status tracking and retry
+- Phase 3: Multi-token, custom amount, receipt PDF/verification, refunds (demo)
+- Phase 4: Avatar upload, sharing, email notifications, analytics charts
+- Phase 5: Cairo contracts and testnet deployment
+
+## License
+
+MIT
